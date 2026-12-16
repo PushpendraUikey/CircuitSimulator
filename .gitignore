@@ -1,0 +1,17 @@
+# Old prototype, kept locally for reference only
+/legacy/
+
+# Build output
+/build/
+/build-*/
+
+# Editor and IDE files
+.vscode/
+.idea/
+.cache/
+*.user
+compile_commands.json
+
+# OS files
+.DS_Store
+Thumbs.db
