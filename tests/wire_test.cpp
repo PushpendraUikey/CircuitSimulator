@@ -30,3 +30,11 @@ TEST_CASE("wire cannot be created without both ends")
     STATIC_REQUIRE_FALSE(std::is_default_constructible_v<core::Wire>);
     STATIC_REQUIRE_FALSE(std::is_constructible_v<core::Wire, core::PinRef>);
 }
+
+TEST_CASE("pin references sort by block first, then by pin name")
+{
+    REQUIRE(core::PinRef(1, "Q") < core::PinRef(2, "A")); // block decides first
+    REQUIRE(core::PinRef(1, "A") < core::PinRef(1, "B")); // same block: pin name decides
+    REQUIRE_FALSE(core::PinRef(1, "A") < core::PinRef(1, "A"));
+    REQUIRE(core::PinRef(1, "A") == core::PinRef(1, "A"));
+}

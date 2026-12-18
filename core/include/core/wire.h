@@ -2,6 +2,7 @@
 
 #include "core/block.h"
 
+#include <compare>
 #include <string>
 #include <utility>
 
@@ -14,7 +15,7 @@ struct PinRef {
     {
     }
 
-    bool operator==(const PinRef&) const = default;
+    auto operator<=>(const PinRef&) const = default;
 
     BlockId block;
     std::string pin;
