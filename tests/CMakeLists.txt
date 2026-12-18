@@ -11,6 +11,7 @@ add_executable(core_tests
     block_test.cpp
     pin_test.cpp
     version_test.cpp
+    wire_test.cpp
 )
 
 target_link_libraries(core_tests PRIVATE core Catch2::Catch2WithMain)
