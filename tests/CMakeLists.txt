@@ -8,6 +8,7 @@ FetchContent_Declare(Catch2
 FetchContent_MakeAvailable(Catch2)
 
 add_executable(core_tests
+    pin_test.cpp
     version_test.cpp
 )
 
