@@ -25,6 +25,10 @@ public:
     // the same id is already in the circuit.
     bool addBlock(Block block);
 
+    // Removes the block and every wire connected to it. Returns false, and
+    // changes nothing, if there is no block with this id.
+    bool removeBlock(BlockId id);
+
     // Returns the block with this id, or nullptr if there is none.
     // The pointer is only valid until the circuit is next changed.
     const Block* findBlock(BlockId id) const;
@@ -36,6 +40,10 @@ public:
     // unconnected input. Otherwise changes nothing and says why. A block may
     // feed its own input; that is feedback, which latches rely on.
     AddWireResult addWire(Wire wire);
+
+    // Removes the wire. Returns false, and changes nothing, if the circuit
+    // has no such wire.
+    bool removeWire(const Wire& wire);
 
     // All wires, in the order they were added.
     const std::vector<Wire>& wires() const { return wires_; }

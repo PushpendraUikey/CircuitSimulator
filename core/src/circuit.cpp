@@ -1,5 +1,6 @@
 #include "core/circuit.h"
 
+#include <algorithm>
 #include <string>
 #include <utility>
 
@@ -26,6 +27,24 @@ bool Circuit::addBlock(Block block)
         return false;
     }
     blocks_.push_back(std::move(block));
+    return true;
+}
+
+bool Circuit::removeBlock(BlockId id)
+{
+    auto it = std::ranges::find_if(blocks_, [id](const Block& block) {
+        return block.id == id;
+    });
+    if (it == blocks_.end()) {
+        return false;
+    }
+
+    // Drop the block's wires too, so no wire is left pointing at a block
+    // that no longer exists.
+    std::erase_if(wires_, [id](const Wire& wire) {
+        return wire.from.block == id || wire.to.block == id;
+    });
+    blocks_.erase(it);
     return true;
 }
 
@@ -72,6 +91,16 @@ AddWireResult Circuit::addWire(Wire wire)
 
     wires_.push_back(std::move(wire));
     return AddWireResult::Ok;
+}
+
+bool Circuit::removeWire(const Wire& wire)
+{
+    auto it = std::ranges::find(wires_, wire);
+    if (it == wires_.end()) {
+        return false;
+    }
+    wires_.erase(it);
+    return true;
 }
 
 } // namespace core

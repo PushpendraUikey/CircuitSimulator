@@ -159,3 +159,99 @@ TEST_CASE("circuit lets a block feed its own input")
     REQUIRE(circuit.addWire(Wire({1, "Y"}, {1, "A"})) == AddWireResult::Ok);
     REQUIRE(circuit.wires().size() == 1);
 }
+
+TEST_CASE("circuit removes a wire")
+{
+    core::Circuit circuit = threeGates();
+    const Wire wire({1, "Y"}, {2, "A"});
+    REQUIRE(circuit.addWire(wire) == AddWireResult::Ok);
+
+    REQUIRE(circuit.removeWire(wire));
+    REQUIRE(circuit.wires().empty());
+}
+
+TEST_CASE("circuit rejects removing a wire that isn't there and keeps the rest")
+{
+    core::Circuit circuit = threeGates();
+    const Wire kept({1, "Y"}, {2, "A"});
+    REQUIRE(circuit.addWire(kept) == AddWireResult::Ok);
+
+    REQUIRE_FALSE(circuit.removeWire(Wire({1, "Y"}, {3, "A"})));
+    REQUIRE(circuit.wires().size() == 1);
+    REQUIRE(circuit.wires()[0] == kept);
+}
+
+TEST_CASE("circuit removes only the matching wire")
+{
+    core::Circuit circuit = threeGates();
+    const Wire first({1, "Y"}, {2, "A"});
+    const Wire second({1, "Y"}, {3, "A"});
+    REQUIRE(circuit.addWire(first) == AddWireResult::Ok);
+    REQUIRE(circuit.addWire(second) == AddWireResult::Ok);
+
+    REQUIRE(circuit.removeWire(first));
+    REQUIRE(circuit.wires().size() == 1);
+    REQUIRE(circuit.wires()[0] == second);
+}
+
+TEST_CASE("circuit lets an input be connected again after its wire is removed")
+{
+    core::Circuit circuit = threeGates();
+    const Wire first({1, "Y"}, {2, "A"});
+    REQUIRE(circuit.addWire(first) == AddWireResult::Ok);
+
+    REQUIRE(circuit.removeWire(first));
+    REQUIRE(circuit.addWire(Wire({3, "Y"}, {2, "A"})) == AddWireResult::Ok);
+}
+
+TEST_CASE("circuit removes a block and keeps the others in order")
+{
+    core::Circuit circuit = threeGates();
+
+    REQUIRE(circuit.removeBlock(2));
+    REQUIRE(circuit.findBlock(2) == nullptr);
+    REQUIRE(circuit.blocks().size() == 2);
+    REQUIRE(circuit.blocks()[0].id == 1);
+    REQUIRE(circuit.blocks()[1].id == 3);
+}
+
+TEST_CASE("circuit rejects removing a block that isn't there and changes nothing")
+{
+    core::Circuit circuit = threeGates();
+    REQUIRE(circuit.addWire(Wire({1, "Y"}, {2, "A"})) == AddWireResult::Ok);
+
+    REQUIRE_FALSE(circuit.removeBlock(9));
+    REQUIRE(circuit.blocks().size() == 3);
+    REQUIRE(circuit.wires().size() == 1);
+}
+
+TEST_CASE("circuit removes the wires at both ends of a removed block only")
+{
+    core::Circuit circuit = threeGates();
+    const Wire unrelated({3, "Y"}, {1, "A"});
+    REQUIRE(circuit.addWire(Wire({1, "Y"}, {2, "A"})) == AddWireResult::Ok); // into 2
+    REQUIRE(circuit.addWire(Wire({2, "Y"}, {3, "A"})) == AddWireResult::Ok); // out of 2
+    REQUIRE(circuit.addWire(unrelated) == AddWireResult::Ok);
+
+    REQUIRE(circuit.removeBlock(2));
+    REQUIRE(circuit.wires().size() == 1);
+    REQUIRE(circuit.wires()[0] == unrelated);
+}
+
+TEST_CASE("circuit removes a block's wire to itself")
+{
+    core::Circuit circuit = threeGates();
+    REQUIRE(circuit.addWire(Wire({1, "Y"}, {1, "A"})) == AddWireResult::Ok);
+
+    REQUIRE(circuit.removeBlock(1));
+    REQUIRE(circuit.wires().empty());
+}
+
+TEST_CASE("circuit lets a removed block's id be used again")
+{
+    core::Circuit circuit = threeGates();
+
+    REQUIRE(circuit.removeBlock(2));
+    REQUIRE(circuit.addBlock(twoInputGate(2, "OR")));
+    REQUIRE(circuit.findBlock(2) != nullptr);
+}
