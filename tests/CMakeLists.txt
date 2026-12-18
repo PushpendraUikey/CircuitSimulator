@@ -9,6 +9,7 @@ FetchContent_MakeAvailable(Catch2)
 
 add_executable(core_tests
     block_test.cpp
+    circuit_test.cpp
     pin_test.cpp
     version_test.cpp
     wire_test.cpp

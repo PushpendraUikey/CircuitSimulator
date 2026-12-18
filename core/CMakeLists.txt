@@ -1,5 +1,6 @@
 # Circuit model and simulation. Must never depend on Qt.
 add_library(core STATIC
+    src/circuit.cpp
     src/version.cpp
 )
 
